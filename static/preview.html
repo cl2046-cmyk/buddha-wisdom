@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧禅语 - 预览版</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --primary: #9a4a38;
+            --primary-light: #b8624a;
+            --lotus-accent: #6d9487;
+            --bg: #faf6ef;
+            --bg-gradient-start: #fcf8f0;
+            --bg-gradient-end: #ebe4d8;
+            --text-dark: #2d2926;
+            --text-medium: #4a423c;
+            --text-light: #6e655c;
+            --card-bg: rgba(255, 252, 247, 0.94);
+            --border: #e2d5c8;
+            --quote-bg: #f3ebe1;
+            --answer-ink: #3f3a36;
+            --answer-ink-soft: #524a44;
+            --sutra-warm: #9c8478;
+            --sutra-bg: rgba(252, 246, 238, 0.88);
+        }
+        
+        body {
+            font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Songti SC", "STSong", serif;
+            background: url('dunhuang-bg.png') center center / cover no-repeat fixed;
+            min-height: 100vh;
+            padding: 40px 20px;
+            line-height: 1.8;
+            position: relative;
+        }
+        
+        /* 半透明遮罩层，让文字更清晰 */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(250, 246, 239, 0.76);
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        /* 装饰边框 */
+        .dunhuang-border {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            bottom: 20px;
+            border: 2px solid rgba(109, 148, 135, 0.22);
+            border-radius: 8px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .dunhuang-border::before,
+        .dunhuang-border::after {
+            content: "";
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(154, 74, 56, 0.22);
+        }
+        
+        .dunhuang-border::before {
+            top: -3px;
+            left: -3px;
+            border-right: none;
+            border-bottom: none;
+        }
+        
+        .dunhuang-border::after {
+            bottom: -3px;
+            right: -3px;
+            border-left: none;
+            border-top: none;
+        }
+        
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 640px;
+            margin: 0 auto;
+        }
+        
+        /* 标题书法效果 */
+        h1 {
+            font-family: "STXingkai", "Xingkai SC", "KaiTi", "楷体", cursive;
+            color: var(--text-dark);
+            font-size: 4.32em;
+            font-weight: 900;
+            letter-spacing: 12px;
+            margin-bottom: 16px;
+            text-shadow: 2px 3px 12px rgba(45, 41, 38, 0.1);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .lotus-logo-wrap {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        
+        .lotus-logo {
+            width: 128px;
+            height: 128px;
+            object-fit: contain;
+            display: block;
+            filter: drop-shadow(0 10px 22px rgba(45, 35, 30, 0.14));
+        }
+        
+        .subtitle {
+            color: var(--primary);
+            font-size: 1.1em;
+            opacity: 0.9;
+            letter-spacing: 0.12em;
+            font-style: normal;
+            font-family: "Kaiti SC", "STKaiti", "KaiTi", "楷体", "DFKai-SB", serif;
+            font-weight: 500;
+        }
+        
+        .notice {
+            background: rgba(252, 244, 228, 0.95);
+            border: 1px solid rgba(212, 165, 116, 0.55);
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            color: #5c4a38;
+            font-size: 0.95em;
+        }
+        
+        .notice strong {
+            color: #8a4a32;
+        }
+        
+        .input-section {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+            margin-bottom: 30px;
+        }
+        
+        .input-label {
+            color: var(--text-medium);
+            font-size: 0.95em;
+            margin-bottom: 15px;
+            display: block;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 140px;
+            padding: 20px;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            font-size: 1.05em;
+            line-height: 1.9;
+            resize: vertical;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            color: var(--text-dark);
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: var(--lotus-accent);
+            box-shadow: 0 0 0 4px rgba(109, 148, 135, 0.22);
+        }
+        
+        textarea::placeholder {
+            color: #958c82;
+            font-style: italic;
+        }
+        
+        .btn-container {
+            text-align: center;
+            margin-top: 25px;
+        }
+        
+        .ask-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px 50px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 4px;
+            font-family: "Kaiti SC", "STKaiti", "KaiTi", "楷体", "DFKai-SB", serif;
+            font-weight: 700;
+        }
+        
+        .ask-btn:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 26px rgba(154, 74, 56, 0.28);
+        }
+        
+        .ask-btn:disabled {
+            background: #b8aea4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .answer-section {
+            display: none;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 26px 24px 28px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+            animation: fadeIn 0.6s ease;
+            font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", "NSimSun", serif;
+            color: var(--answer-ink);
+        }
+        
+        .answer-section.show {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section {
+            margin: 10px 0;
+        }
+        
+        .section:first-child {
+            margin-top: 0;
+        }
+        
+        .section-title {
+            color: #7a4538;
+            font-size: 1.105em;
+            font-weight: 500;
+            letter-spacing: 0.42em;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+        }
+        
+        .section-title::before {
+            content: "";
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: rgba(154, 74, 56, 0.55);
+            border-radius: 50%;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+        
+        .sutra-quote {
+            font-family: "Kaiti SC", "STKaiti", "KaiTi", "楷体", "DFKai-SB", serif;
+            font-size: 1.12em;
+            color: var(--sutra-warm);
+            line-height: 1.95;
+            font-weight: 400;
+            padding: 14px 18px 14px 16px;
+            border-left: 3px solid rgba(176, 120, 100, 0.45);
+            background: var(--sutra-bg);
+            margin-bottom: 6px;
+            border-radius: 0 10px 10px 0;
+        }
+        
+        .sutra-source {
+            text-align: right;
+            color: #9a6f5c;
+            font-size: 0.98em;
+            font-weight: 400;
+            letter-spacing: 0.06em;
+            font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+        }
+        
+        .explanation {
+            color: var(--answer-ink-soft);
+            line-height: 1.92;
+            font-size: 0.983em;
+            padding: 0 4px;
+            letter-spacing: 0.04em;
+        }
+        
+        .response {
+            color: var(--answer-ink);
+            line-height: 1.9;
+            font-size: 0.956em;
+            padding: 0 4px;
+            font-style: normal;
+            letter-spacing: 0.04em;
+        }
+        
+        .divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, rgba(194, 175, 158, 0.55), transparent);
+            margin: 12px 0;
+        }
+        
+        .loading-section {
+            display: none;
+            text-align: center;
+            padding: 48px 20px;
+        }
+        
+        .loading-section.show {
+            display: block;
+        }
+        
+        .lotus-spinner {
+            width: 72px;
+            height: 72px;
+            object-fit: contain;
+            animation: breathe 2s ease-in-out infinite;
+            display: inline-block;
+            filter: drop-shadow(0 4px 14px rgba(45, 35, 30, 0.12));
+        }
+        
+        @keyframes breathe {
+            0%, 100% { opacity: 0.4; transform: scale(0.95); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+        
+        /* 风险合规提示 */
+        .disclaimer {
+            background: rgba(154, 74, 56, 0.06);
+            border: 1px solid rgba(109, 148, 135, 0.2);
+            border-radius: 12px;
+            padding: 20px 25px;
+            margin-top: 40px;
+            text-align: center;
+            font-size: 0.85em;
+            color: var(--text-medium);
+            line-height: 1.9;
+        }
+        
+        .disclaimer strong {
+            color: var(--primary);
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+        
+        @media (max-width: 600px) {
+            body { padding: 20px 15px; }
+            h1 { font-size: 1.6em; letter-spacing: 8px; }
+            .input-section, .answer-section { padding: 22px 18px; }
+            .sutra-quote { font-size: 1.05em; padding: 12px 14px; }
+            .explanation { font-size: 0.85em; }
+            .response { font-size: 0.83em; }
+            .section-title { font-size: 1em; letter-spacing: 0.28em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="dunhuang-border"></div>
+    
+    <div class="container">
+        <div class="header">
+            <div class="lotus-logo-wrap">
+                <img class="lotus-logo" src="lotus-logo.png" alt="莲" width="128" height="128">
+            </div>
+            <h1>且吃茶去</h1>
+            <p class="subtitle">願我六根常寂靜，心如寶月映琉璃</p>
+        </div>
+        
+        <div class="notice">
+            <strong>📢 预览模式</strong><br>
+            当前展示的是模拟数据，用于预览页面效果。如需真实的AI回复，请启动后端服务。
+        </div>
+        
+        <div class="input-section">
+            <label class="input-label">此刻，你的心在想什么？</label>
+            <textarea id="question" placeholder="例如：最近工作压力很大，每天加班到很晚，感觉很疲惫..."></textarea>
+            
+            <div class="btn-container">
+                <button class="ask-btn" id="askBtn" onclick="ask()">澄心观世</button>
+            </div>
+            
+        </div>
+        
+        <div class="loading-section" id="loadingSection">
+            <img class="lotus-spinner" src="lotus-logo.png" alt="" width="72" height="72">
+        </div>
+        
+        <div class="answer-section" id="answerSection">
+            <div id="answerContent"></div>
+        </div>
+        
+        <div class="disclaimer">
+            <strong>📋 声明</strong>
+            本网站仅为佛教传统文化、哲学思想的通俗解读，用于人生开导、心理安慰，不从事任何宗教活动，不引导宗教信仰，内容仅供文化参考。
+        </div>
+        
+    </div>
+
+    <script>
+        // 模拟数据库
+        const mockSutras = {
+            "work": {
+                title: "八大人觉经",
+                quote: "少欲知足，身心自在。",
+                core_idea: "心有个容量，承认它比硬撑更有智慧",
+                explanation: "不是要你放下工作，是让你知道——杯子满了，再加也是溢。你的心有个容量，承认它，不比硬撑更有力量？",
+                response: "你说累，那试试看，每天留半小时给「什么都不做」。你会发现，那半小时里长出来的东西，可能比加班更值钱。"
+            },
+            "love": {
+                title: "法句经",
+                quote: "从爱生忧，从忧生怖。",
+                core_idea: "苦的根源不是失去，是爱得太紧",
+                explanation: "我们总以为，抓住了才是拥有。但感情像流沙——攥得越紧，漏得越快。这句经在说：苦的根源不是失去，是爱得太紧。",
+                response: "走不出来，是因为你还在演「深情」这出戏。戏散了，观众都走了，你还在台上。下了台，太阳照常升起——你会发现，没有那场戏，天也没塌。"
+            },
+            "future": {
+                title: "金刚经",
+                quote: "过去心不可得，现在心不可得，未来心不可得。",
+                core_idea: "没有'未来'这回事，只有此刻在创造",
+                explanation: "这句经的意思是——根本没有「明年」这回事。你焦虑的那个画面，是脑子编的故事，和电影预告片一样，不准的。",
+                response: "你现在的每一分钟，都在创造「明年」。与其怕它不来，不如问问：现在这一步，踏实吗？踏实了，明年爱来不来。来了，你有准备；不来，你也没浪费现在。"
+            },
+            "sleep": {
+                title: "金刚经",
+                quote: "应无所住而生其心。",
+                core_idea: "做事不粘着，像写字不执着于笔迹",
+                explanation: "睡不着，是因为白天的事还在心里粘着。就像写字，写完了，笔迹还在纸上，但你的手已经松开了。",
+                response: "试试这个：躺下时，想象你的心是一面镜子，白天的事只是影子，从镜面上滑过，不留痕迹。影子走了，镜子还是镜子，安静明亮。"
+            },
+            "self": {
+                title: "涅槃经",
+                quote: "一切众生，悉有佛性。",
+                core_idea: "你本就完整，不是残缺的半成品",
+                explanation: "这句经在说——你生下来就是圆满的，不是缺一块的拼图。觉得自己不够好，是和别人的比较里生出来的错觉。",
+                response: "别人发光，不代表你暗淡。就像花园里有玫瑰也有茉莉，各自开各自的花。你的花期，在你自己的季节里。"
+            },
+            "default": {
+                title: "心经",
+                quote: "心无挂碍，无有恐怖。",
+                core_idea: "恐惧来自心里系的结，不是外面的事",
+                explanation: "心里的担忧，像是一团打了结的线。外面的事只是线头，结是你自己系上的。松开手，线就顺了。",
+                response: "你问的问题，其实心里早有答案。静下来，听一听。答案不在远方，就在你放下问题的那一刻。"
+            }
+        };
+
+        function setExample(text) {
+            document.getElementById('question').value = text;
+            document.getElementById('question').focus();
+        }
+
+        function detectScene(question) {
+            const q = question.toLowerCase();
+            if (q.includes('加班') || q.includes('工作') || q.includes('累') || q.includes('压力')) return 'work';
+            if (q.includes('分手') || q.includes('失恋') || q.includes('感情') || q.includes('离开')) return 'love';
+            if (q.includes('未来') || q.includes('迷茫') || q.includes('焦虑') || q.includes('担心')) return 'future';
+            if (q.includes('失眠') || q.includes('睡不着') || q.includes('睡觉')) return 'sleep';
+            if (q.includes('自卑') || q.includes('不好') || q.includes('不够') || q.includes('比不过')) return 'self';
+            return 'default';
+        }
+
+        async function ask() {
+            const question = document.getElementById('question').value.trim();
+            const btn = document.getElementById('askBtn');
+            const loadingSection = document.getElementById('loadingSection');
+            const answerSection = document.getElementById('answerSection');
+            
+            if (!question) {
+                alert('请先写下你的困惑，就像对一位老友倾诉...');
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.textContent = '寻求智慧';
+            loadingSection.classList.add('show');
+            answerSection.classList.remove('show');
+            
+            // 模拟延迟，模拟真实的思考过程
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            
+            const scene = detectScene(question);
+            const data = mockSutras[scene];
+            
+            loadingSection.classList.remove('show');
+            
+            const content = document.getElementById('answerContent');
+            content.innerHTML = `
+                <div class="section">
+                    <div class="section-title">经 文</div>
+                    <div class="sutra-quote">${data.quote}</div>
+                    <div class="sutra-source">——《${data.title}》</div>
+                </div>
+                
+                <div class="divider"></div>
+                
+                <div class="section">
+                    <div class="section-title">释 义</div>
+                    <div class="explanation">${data.explanation}</div>
+                </div>
+                
+                <div class="divider"></div>
+                
+                <div class="section">
+                    <div class="section-title">回 应</div>
+                    <div class="response">${data.response}</div>
+                </div>
+            `;
+            
+            answerSection.classList.add('show');
+            setTimeout(() => {
+                answerSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+            
+            btn.disabled = false;
+            btn.textContent = '澄心观世';
+        }
+
+        document.getElementById('question').addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                ask();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('question').focus();
+        });
+    </script>
+</body>
+</html>

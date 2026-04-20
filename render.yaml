@@ -1,0 +1,13 @@
+# Render Blueprint：将本仓库连到 Render 后可用「Blueprint」一键创建服务。
+# 文档：https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: qiechi-tea
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: DEEPSEEK_API_KEY
+        sync: false
